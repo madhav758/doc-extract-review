@@ -1,0 +1,98 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DocumentType {
+  invoice
+  lease
+  market_report
+}
+
+enum ReviewState {
+  pending
+  approved
+  corrected
+}
+
+enum VersionStatus {
+  queued
+  extracting
+  extracted
+  failed
+}
+
+enum ReviewAction {
+  approve
+  correct
+}
+
+model Document {
+  id               String            @id @default(uuid())
+  title            String
+  type             DocumentType
+  createdAt        DateTime          @default(now())
+  documentVersions DocumentVersion[]
+}
+
+model DocumentVersion {
+  id             String        @id @default(uuid())
+  documentId     String
+  document       Document      @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  versionNumber  Int
+  filePath       String
+  parsedText     String?
+  status         VersionStatus @default(queued)
+  error          String?
+  rawLlmResponse Json?
+  createdAt      DateTime      @default(now())
+  values         Value[]
+  extraction     Extraction?
+
+  @@unique([documentId, versionNumber])
+}
+
+model Extraction {
+  id          String          @id @default(cuid())
+  versionId   String          @unique
+  version     DocumentVersion @relation(fields: [versionId], references: [id])
+  model       String
+  prompt      String
+  rawResponse String
+}
+
+model Value {
+  id              String          @id @default(cuid())
+  versionId       String
+  version         DocumentVersion @relation(fields: [versionId], references: [id])
+  fieldKey        String
+  value           String?
+  evidence        String?
+  gapReason       String?
+  reviewState     ReviewState     @default(pending)
+  carriedOver     Boolean         @default(false)
+  previousValueId String?
+  reviews         Review[]
+
+  @@unique([versionId, fieldKey])
+}
+
+model Review {
+  id                  String       @id @default(cuid())
+  valueId             String
+  value               Value        @relation(fields: [valueId], references: [id])
+  action              ReviewAction
+  correctedValue      String?
+  note                String?
+  carriedFromReviewId String?
+  createdAt           DateTime     @default(now())
+}

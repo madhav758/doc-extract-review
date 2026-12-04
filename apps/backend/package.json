@@ -1,0 +1,33 @@
+{
+  "name": "backend",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun --watch index.ts",
+    "start": "bun index.ts",
+    "worker": "bun --watch worker.ts",
+    "worker:start": "bun worker.ts",
+    "seed": "bun src/scripts/seed.ts",
+    "check-types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "bullmq": "^6.7.12",
+    "cors": "^2.8.6",
+    "db": "workspace:*",
+    "express": "^5.3.0",
+    "ioredis": "^6.1.1",
+    "multer": "^2.5.0",
+    "openai": "^7.69.0",
+    "unpdf": "^2.2.3"
+  }
+}
